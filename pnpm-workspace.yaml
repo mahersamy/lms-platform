@@ -5,6 +5,7 @@ allowBuilds:
   unrs-resolver: false
   "@nestjs/core": false
   esbuild: true
+  argon2: true
 minimumReleaseAgeExclude:
   - '@nx/devkit@24.0.5'
   - '@nx/js@24.0.5'

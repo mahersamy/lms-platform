@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
+import { CryptoModule } from '@lms/infra-crypto';
 
 @Module({
-	controllers: [],
-	providers: [],
-	exports: [],
+  imports: [CryptoModule],
+  controllers: [],
+  providers: [],
+  exports: [CryptoModule],
 })
 export class IdentityModule {}

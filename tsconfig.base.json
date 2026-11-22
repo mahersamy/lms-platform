@@ -55,6 +55,9 @@
       ],
       "@lms-platform/redis-cache": [
         "./libs/infrastructure/redis-cache/src/index.ts"
+      ],
+      "@lms/infra-crypto": [
+        "./libs/infrastructure/crypto/src/index.ts"
       ]
     }
   },
