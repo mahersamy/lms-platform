@@ -11,11 +11,19 @@ Stack: Nx 24 · NestJS 11 · pnpm · Drizzle ORM · PostgreSQL 18 · Redis 7 · 
 
 | Lib | Alias | Status |
 |-----|-------|--------|
-| `identity` | `@lms/identity` | Scaffolded (Phase 1) |
+| `identity` | `@lms/identity` | Active (Avatar upload & management) |
 | `courses` | `@lms/courses` | Deferred |
 | `enrollments` | `@lms/enrollments` | Deferred |
 | `assessments` | `@lms/assessments` | Deferred |
 | `billing` | `@lms/billing` | Deferred |
+
+## Shared Contract Libs
+
+| Lib | Alias | Purpose |
+|-----|-------|---------|
+| `kernel` | `@lms/shared-kernel` | Base domain/repository primitives |
+| `cache` | `@lms/shared-cache` | CacheStore port and tokens |
+| `storage` | `@lms/shared-storage` | FileStorage port, tokens, and in-memory test double |
 
 ## Infrastructure Libs
 
@@ -23,9 +31,16 @@ Stack: Nx 24 · NestJS 11 · pnpm · Drizzle ORM · PostgreSQL 18 · Redis 7 · 
 |-----|-------|-------|
 | `config` | `@lms/infra-config` | base |
 | `logger` | `@lms/infra-logger` | base |
+| `http` | `@lms/infra-http` | base |
 | `database` | `@lms/infra-database` | service |
+| `redis` | `@lms/infra-redis` | service |
+| `crypto` | `@lms/infra-crypto` | service |
+| `cloudinary-storage` | `@lms/infra-cloudinary-storage` | service |
 
 ## Decision Records
 
-See `adr/` for individual decisions.
-
+See `adr/` for individual decisions:
+- `0001-nx-tag-schema.md`
+- `0002-cross-feature-communication.md`
+- `0003-schema-ownership.md`
+- `0004-file-storage-port-and-adapter.md`

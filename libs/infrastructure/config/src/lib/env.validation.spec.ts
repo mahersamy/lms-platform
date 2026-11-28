@@ -15,6 +15,9 @@ describe('validateEnv', () => {
     REDIS_PASSWORD: 'change_me_locally',
     CRYPTO_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=', // 32-byte key in base64
     CRYPTO_HMAC_SECRET: 'change_me_locally_hmac_secret_32b!',
+    CLOUDINARY_CLOUD_NAME: 'dev-cloud',
+    CLOUDINARY_API_KEY: 'dev-api-key',
+    CLOUDINARY_API_SECRET: 'change_me_cloudinary_api_secret',
   };
 
   it('passes in Development environment with local placeholder secrets', () => {
@@ -48,6 +51,9 @@ describe('validateEnv', () => {
       REDIS_PASSWORD: 'real_production_redis_secret_456!',
       CRYPTO_ENCRYPTION_KEY: prodKey,
       CRYPTO_HMAC_SECRET: 'real_production_hmac_secret_789012!',
+      CLOUDINARY_CLOUD_NAME: 'prod-cloud',
+      CLOUDINARY_API_KEY: 'prod-api-key-123',
+      CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
     });
     expect(env.NODE_ENV).toBe(NodeEnv.Production);
     expect(env.POSTGRES_PASSWORD).toBe('real_production_db_secret_123!');
@@ -148,6 +154,9 @@ describe('validateEnv', () => {
         REDIS_PASSWORD: 'secure_redis_password_789',
         CRYPTO_ENCRYPTION_KEY: prodKey,
         CRYPTO_HMAC_SECRET: 'secure_hmac_secret_123456789!',
+        CLOUDINARY_CLOUD_NAME: 'prod-cloud',
+        CLOUDINARY_API_KEY: 'prod-api-key-123',
+        CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
       }),
     ).toThrow(/POSTGRES_PASSWORD: must not use a placeholder secret in production/);
   });
@@ -162,6 +171,9 @@ describe('validateEnv', () => {
         REDIS_PASSWORD: 'change_me_locally',
         CRYPTO_ENCRYPTION_KEY: prodKey,
         CRYPTO_HMAC_SECRET: 'secure_hmac_secret_123456789!',
+        CLOUDINARY_CLOUD_NAME: 'prod-cloud',
+        CLOUDINARY_API_KEY: 'prod-api-key-123',
+        CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
       }),
     ).toThrow(/REDIS_PASSWORD: must not use a placeholder secret in production/);
   });
@@ -175,6 +187,9 @@ describe('validateEnv', () => {
         REDIS_PASSWORD: 'secure_redis_password_789',
         CRYPTO_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
         CRYPTO_HMAC_SECRET: 'secure_hmac_secret_123456789!',
+        CLOUDINARY_CLOUD_NAME: 'prod-cloud',
+        CLOUDINARY_API_KEY: 'prod-api-key-123',
+        CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
       }),
     ).toThrow(/CRYPTO_ENCRYPTION_KEY: must not use a placeholder secret in production/);
   });
@@ -189,8 +204,28 @@ describe('validateEnv', () => {
         REDIS_PASSWORD: 'secure_redis_password_789',
         CRYPTO_ENCRYPTION_KEY: prodKey,
         CRYPTO_HMAC_SECRET: 'change_me_locally_hmac_secret_32b!',
+        CLOUDINARY_CLOUD_NAME: 'prod-cloud',
+        CLOUDINARY_API_KEY: 'prod-api-key-123',
+        CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
       }),
     ).toThrow(/CRYPTO_HMAC_SECRET: must not use a placeholder secret in production/);
+  });
+
+  it('fails in Production when CLOUDINARY_API_SECRET is placeholder', () => {
+    const prodKey = Buffer.from('12345678901234567890123456789012').toString('base64');
+    expect(() =>
+      validateEnv({
+        ...validBaseEnv,
+        NODE_ENV: NodeEnv.Production,
+        POSTGRES_PASSWORD: 'secure_db_password_789',
+        REDIS_PASSWORD: 'secure_redis_password_789',
+        CRYPTO_ENCRYPTION_KEY: prodKey,
+        CRYPTO_HMAC_SECRET: 'secure_hmac_secret_123456789!',
+        CLOUDINARY_CLOUD_NAME: 'prod-cloud',
+        CLOUDINARY_API_KEY: 'prod-api-key-123',
+        CLOUDINARY_API_SECRET: 'change_me_cloudinary_api_secret',
+      }),
+    ).toThrow(/CLOUDINARY_API_SECRET: must not use a placeholder secret in production/);
   });
 
   it('fails with invalid NODE_ENV', () => {

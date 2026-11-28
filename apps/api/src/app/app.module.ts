@@ -7,7 +7,8 @@ import { ConfigModule } from '@lms/infra-config';
 import { DatabaseModule } from '@lms/infra-database';
 import { HttpModule } from '@lms/infra-http';
 import { REDIS_CLIENT, RedisModule } from '@lms/infra-redis';
-import { RedisCacheModule } from '@lms/infra-redis-cache';
+import { CloudinaryStorageModule } from '@lms/infra-cloudinary-storage';
+import { IdentityModule } from '@lms/identity';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -17,7 +18,8 @@ import { AppService } from './app.service';
     DatabaseModule,
     HttpModule,
     RedisModule,
-    RedisCacheModule,
+    CloudinaryStorageModule,
+    IdentityModule,
 
     // ─── Rate Limiting (Tiered) ──────────────────────────────────────────
     // Multi-tiered rate limiting:

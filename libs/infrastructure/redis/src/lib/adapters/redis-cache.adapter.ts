@@ -1,9 +1,7 @@
-import { Inject, Injectable } from "@nestjs/common";
-
-import { CacheStore } from "@lms-platform/cache";
-import { REDIS_CLIENT } from "@lms/infra-redis";
-
-import Redis from "ioredis";
+import { Inject, Injectable } from '@nestjs/common';
+import type { CacheStore } from '@lms/shared-cache';
+import Redis from 'ioredis';
+import { REDIS_CLIENT } from '../redis.constants';
 
 @Injectable()
 export class RedisCacheAdapter implements CacheStore {

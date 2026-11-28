@@ -1,1 +1,2 @@
-export * from './lib/cache.interface';
+export * from './lib/cache-store.contract';
+export * from './lib/cache.tokens';

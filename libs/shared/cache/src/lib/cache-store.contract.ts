@@ -1,5 +1,3 @@
-export const CACHE_STORE = Symbol('CACHE_STORE');
-
 export interface CacheStore {
   get<T>(key: string): Promise<T | null>;
 

@@ -8,6 +8,7 @@ import {
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -82,6 +83,7 @@ export class EnvironmentVariables {
    */
   @IsString()
   @IsNotEmpty()
+  @MinLength(16, { message: 'CRYPTO_HMAC_SECRET: must be at least 16 characters long' })
   @Matches(/\S/)
   CRYPTO_HMAC_SECRET!: string;
 
@@ -92,6 +94,25 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   CORS_ORIGINS?: string;
+
+  // ---------------------------------------------------------------------------
+  // Storage / Cloudinary
+  // ---------------------------------------------------------------------------
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  CLOUDINARY_CLOUD_NAME!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  CLOUDINARY_API_KEY!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  CLOUDINARY_API_SECRET!: string;
 }
 
 export type Env = EnvironmentVariables;
@@ -99,6 +120,7 @@ export type Env = EnvironmentVariables;
 const PLACEHOLDER_SECRETS = new Set([
   'change_me_locally',
   'change_me_locally_hmac_secret_32b!',
+  'change_me_cloudinary_api_secret',
 ]);
 
 function validateCryptoSecrets(env: EnvironmentVariables): void {
@@ -108,12 +130,6 @@ function validateCryptoSecrets(env: EnvironmentVariables): void {
   if (keyBuffer.length !== 32) {
     errors.push(
       '  - CRYPTO_ENCRYPTION_KEY: must be a valid base64-encoded 32-byte key for AES-256',
-    );
-  }
-
-  if (env.CRYPTO_HMAC_SECRET.length < 16) {
-    errors.push(
-      '  - CRYPTO_HMAC_SECRET: must be at least 16 characters long for HMAC-SHA256',
     );
   }
 
@@ -150,6 +166,10 @@ function validateProductionSecrets(env: EnvironmentVariables): void {
     env.CRYPTO_HMAC_SECRET === 'change_me_locally_hmac_secret_32b!'
   ) {
     errors.push('  - CRYPTO_HMAC_SECRET: must not use a placeholder secret in production');
+  }
+
+  if (PLACEHOLDER_SECRETS.has(env.CLOUDINARY_API_SECRET.toLowerCase())) {
+    errors.push('  - CLOUDINARY_API_SECRET: must not use a placeholder secret in production');
   }
 
   if (errors.length > 0) {
