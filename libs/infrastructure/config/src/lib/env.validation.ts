@@ -78,14 +78,6 @@ export class EnvironmentVariables {
   @Matches(/\S/)
   CRYPTO_ENCRYPTION_KEY!: string;
 
-  /**
-   * Dedicated HMAC-SHA256 secret.
-   */
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(16, { message: 'CRYPTO_HMAC_SECRET: must be at least 16 characters long' })
-  @Matches(/\S/)
-  CRYPTO_HMAC_SECRET!: string;
 
   /**
    * Comma-separated list of allowed CORS origins.
@@ -159,13 +151,6 @@ function validateProductionSecrets(env: EnvironmentVariables): void {
     env.CRYPTO_ENCRYPTION_KEY === 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY='
   ) {
     errors.push('  - CRYPTO_ENCRYPTION_KEY: must not use a placeholder secret in production');
-  }
-
-  if (
-    PLACEHOLDER_SECRETS.has(env.CRYPTO_HMAC_SECRET.toLowerCase()) ||
-    env.CRYPTO_HMAC_SECRET === 'change_me_locally_hmac_secret_32b!'
-  ) {
-    errors.push('  - CRYPTO_HMAC_SECRET: must not use a placeholder secret in production');
   }
 
   if (PLACEHOLDER_SECRETS.has(env.CLOUDINARY_API_SECRET.toLowerCase())) {

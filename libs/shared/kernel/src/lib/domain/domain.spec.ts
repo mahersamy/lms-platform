@@ -42,7 +42,7 @@ describe('Entity', () => {
 class OrderPlaced implements DomainEvent {
   readonly eventName = 'order.placed';
   readonly occurredOn = new Date();
-  constructor(readonly aggregateId: string) {}
+  constructor(readonly aggregateId: string) { }
 }
 
 class OrderAggregate extends AggregateRoot<string> {
