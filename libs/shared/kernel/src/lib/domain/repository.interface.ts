@@ -1,7 +1,7 @@
 export interface Repository<TEntity, TId = string> {
   findById(id: TId): Promise<TEntity | null>;
 
-  save(entity: TEntity): Promise<void>;
+  save(entity: TEntity): Promise<TEntity>;
 
   delete(id: TId): Promise<void>;
 }

@@ -3,7 +3,7 @@ import { UserStatus } from './user-status.enum';
 import { Email } from './value-objects/email.value-object';
 import { InvalidUserLifecycleTransitionError } from '../errors/invalid-user-lifecycle-transition.error';
 
-export interface RegisterUserInput {
+export interface UserRegistrationProps {
   email: Email;
 }
 
@@ -58,10 +58,10 @@ export class User extends AggregateRoot<string | null> {
    * 3. emailVerifiedAt starts as null.
    * 4. ID is null prior to database persistence (PostgreSQL generates the UUID).
    */
-  static register(input: RegisterUserInput): User {
+  static register(props: UserRegistrationProps): User {
     return new User(
       null,
-      input.email,
+      props.email,
       UserStatus.PENDING_VERIFICATION,
       null,
       null,

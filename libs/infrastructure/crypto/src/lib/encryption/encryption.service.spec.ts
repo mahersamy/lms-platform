@@ -6,7 +6,6 @@ describe('EncryptionService', () => {
   const mockConfig = {
     crypto: {
       encryptionKey: validKey,
-      hmacSecret: 'some-hmac-secret-at-least-16chars',
     },
   } as unknown as AppConfig;
 
@@ -76,7 +75,7 @@ describe('EncryptionService', () => {
 
     const otherKey = Buffer.from('fedcba9876543210fedcba9876543210'); // Different 32-byte key
     const otherService = new EncryptionService({
-      crypto: { encryptionKey: otherKey, hmacSecret: 'secret' },
+      crypto: { encryptionKey: otherKey },
     } as unknown as AppConfig);
 
     expect(() => otherService.decrypt(encrypted)).toThrow(/Decryption failed/);
@@ -87,7 +86,7 @@ describe('EncryptionService', () => {
     expect(
       () =>
         new EncryptionService({
-          crypto: { encryptionKey: shortKey, hmacSecret: 'secret' },
+          crypto: { encryptionKey: shortKey },
         } as unknown as AppConfig),
     ).toThrow(/Encryption key must be exactly 32 bytes/);
   });

@@ -19,7 +19,6 @@ export interface AppConfig {
   };
   readonly crypto: {
     readonly encryptionKey: Buffer;
-    readonly hmacSecret: string;
   };
   readonly storage: {
     readonly cloudName: string;
@@ -60,7 +59,6 @@ export function buildConfig(env: Env): AppConfig {
     },
     crypto: {
       encryptionKey: Buffer.from(env.CRYPTO_ENCRYPTION_KEY, 'base64'),
-      hmacSecret: env.CRYPTO_HMAC_SECRET,
     },
     storage: {
       cloudName: env.CLOUDINARY_CLOUD_NAME,

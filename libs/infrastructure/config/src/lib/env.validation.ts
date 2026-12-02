@@ -8,7 +8,6 @@ import {
   Matches,
   Max,
   Min,
-  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -111,7 +110,6 @@ export type Env = EnvironmentVariables;
 
 const PLACEHOLDER_SECRETS = new Set([
   'change_me_locally',
-  'change_me_locally_hmac_secret_32b!',
   'change_me_cloudinary_api_secret',
 ]);
 
