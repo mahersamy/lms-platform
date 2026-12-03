@@ -1,19 +1,30 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { TransactionManager } from '@lms/infra-database';
 import { ConflictError } from '@lms/shared-kernel';
-import { Email, User } from '../../../domain';
+import { AuthenticationIdentity, Email, User } from '../../../domain';
 import { EmailAlreadyInUseError } from '../../errors/email-already-in-use.error';
+import {
+  AUTHENTICATION_IDENTITY_REPOSITORY,
+  type AuthenticationIdentityRepository,
+} from '../../ports/authentication-identity.repository';
+
 import {
   USER_REPOSITORY,
   type UserRepository,
 } from '../../ports/user.repository';
 import type { RegisterUserInput } from './register-user.input';
 import type { RegisterUserOutput } from './register-user.output';
+import { PasswordHashService } from '@lms/infra-crypto';
 
 @Injectable()
 export class RegisterUserUseCase {
   constructor(
     @Inject(USER_REPOSITORY)
     private readonly userRepository: UserRepository,
+    @Inject(AUTHENTICATION_IDENTITY_REPOSITORY)
+    private readonly authenticationIdentityRepository: AuthenticationIdentityRepository,
+    private readonly passwordHasher: PasswordHashService,
+    private readonly transactionManager: TransactionManager,
   ) {}
 
   async execute(input: RegisterUserInput): Promise<RegisterUserOutput> {
@@ -24,11 +35,29 @@ export class RegisterUserUseCase {
       throw new EmailAlreadyInUseError();
     }
 
+    // Hash password before opening the database transaction to keep transaction duration short.
+    const passwordHash = await this.passwordHasher.hash(input.password);
     const user = User.register({ email });
 
     let savedUser: User;
     try {
-      savedUser = await this.userRepository.save(user);
+      savedUser = await this.transactionManager.run(async () => {
+        const persistedUser = await this.userRepository.save(user);
+
+        if (!persistedUser.id) {
+          throw new Error('Persisted user is missing a database-generated ID');
+        }
+
+        const authenticationIdentity = AuthenticationIdentity.createEmailPassword({
+          userId: persistedUser.id,
+          email: persistedUser.email,
+          passwordHash,
+        });
+
+        await this.authenticationIdentityRepository.save(authenticationIdentity);
+
+        return persistedUser;
+      });
     } catch (error) {
       if (error instanceof ConflictError) {
         throw new EmailAlreadyInUseError();

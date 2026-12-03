@@ -66,4 +66,4 @@ export const usersTable: UsersTable = pgTable('users', {
   updatedAt: timestamp('updated_at', {
     withTimezone: true,
   }).notNull().defaultNow().$onUpdate(() => new Date()),
-}) as unknown as UsersTable;
+}) as UsersTable;
