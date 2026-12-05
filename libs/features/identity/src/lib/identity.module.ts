@@ -1,20 +1,56 @@
 import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
 import { CryptoModule } from '@lms/infra-crypto';
 import { AUTHENTICATION_IDENTITY_REPOSITORY } from './application/ports/authentication-identity.repository';
+import { SESSION_REPOSITORY } from './application/ports/session.repository';
+import { TOKEN_SERVICE } from './application/ports/token.service';
 import { USER_REPOSITORY } from './application/ports/user.repository';
+import { GetCurrentUserUseCase } from './application/use-cases/get-current-user/get-current-user.use-case';
+import { LoginSessionUseCase } from './application/use-cases/login-session/login-session.use-case';
 import { LoginUserUseCase } from './application/use-cases/login-user/login-user.use-case';
+import { LogoutUseCase } from './application/use-cases/logout/logout.use-case';
+import { RefreshTokenUseCase } from './application/use-cases/refresh-token/refresh-token.use-case';
 import { RegisterUserUseCase } from './application/use-cases/register-user/register-user.use-case';
 import { DrizzleAuthenticationIdentityRepository } from './infrastructure/persistence/drizzle/drizzle-authentication-identity.repository';
+import { DrizzleSessionRepository } from './infrastructure/persistence/drizzle/drizzle-session.repository';
 import { DrizzleUserRepository } from './infrastructure/persistence/drizzle/drizzle-user.repository';
+import { JwtTokenService } from './infrastructure/security/jwt-token.service';
+import { JwtAuthGuard } from './presentation/guards/jwt-auth.guard';
+import { JwtRefreshGuard } from './presentation/guards/jwt-refresh.guard';
+import { LocalAuthGuard } from './presentation/guards/local-auth.guard';
+import { IdentityController } from './presentation/identity.controller';
+import { RefreshCookieService } from './presentation/services/refresh-cookie.service';
+import { JwtAccessStrategy } from './presentation/strategies/jwt-access.strategy';
+import { JwtRefreshStrategy } from './presentation/strategies/jwt-refresh.strategy';
+import { LocalStrategy } from './presentation/strategies/local.strategy';
+import { STRATEGY } from './presentation/auth/strategy-names';
 
 @Module({
-  imports: [CryptoModule],
-  controllers: [],
+  imports: [
+    CryptoModule,
+    PassportModule.register({ defaultStrategy: STRATEGY.JWT }),
+    JwtModule.register({}),
+  ],
+  controllers: [IdentityController],
   providers: [
     RegisterUserUseCase,
     LoginUserUseCase,
+    LoginSessionUseCase,
+    RefreshTokenUseCase,
+    LogoutUseCase,
+    GetCurrentUserUseCase,
     DrizzleUserRepository,
     DrizzleAuthenticationIdentityRepository,
+    DrizzleSessionRepository,
+    JwtTokenService,
+    RefreshCookieService,
+    LocalStrategy,
+    LocalAuthGuard,
+    JwtAccessStrategy,
+    JwtAuthGuard,
+    JwtRefreshStrategy,
+    JwtRefreshGuard,
     {
       provide: USER_REPOSITORY,
       useExisting: DrizzleUserRepository,
@@ -23,7 +59,24 @@ import { DrizzleUserRepository } from './infrastructure/persistence/drizzle/driz
       provide: AUTHENTICATION_IDENTITY_REPOSITORY,
       useExisting: DrizzleAuthenticationIdentityRepository,
     },
+    {
+      provide: SESSION_REPOSITORY,
+      useExisting: DrizzleSessionRepository,
+    },
+    {
+      provide: TOKEN_SERVICE,
+      useExisting: JwtTokenService,
+    },
   ],
-  exports: [CryptoModule, RegisterUserUseCase, LoginUserUseCase],
+  exports: [
+    CryptoModule,
+    JwtAuthGuard,
+    RegisterUserUseCase,
+    LoginUserUseCase,
+    LoginSessionUseCase,
+    RefreshTokenUseCase,
+    LogoutUseCase,
+    GetCurrentUserUseCase,
+  ],
 })
 export class IdentityModule {}

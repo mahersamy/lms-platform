@@ -17,6 +17,8 @@ describe('validateEnv', () => {
     CLOUDINARY_CLOUD_NAME: 'dev-cloud',
     CLOUDINARY_API_KEY: 'dev-api-key',
     CLOUDINARY_API_SECRET: 'change_me_cloudinary_api_secret',
+    JWT_ACCESS_SECRET: 'change_me_locally_jwt_access_secret',
+    JWT_REFRESH_SECRET: 'change_me_locally_jwt_refresh_secret',
   };
 
   it('passes in Development environment with local placeholder secrets', () => {
@@ -51,6 +53,8 @@ describe('validateEnv', () => {
       CLOUDINARY_CLOUD_NAME: 'prod-cloud',
       CLOUDINARY_API_KEY: 'prod-api-key-123',
       CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
+      JWT_ACCESS_SECRET: 'prod_access_secret_key_at_least_16_chars!',
+      JWT_REFRESH_SECRET: 'prod_refresh_secret_key_at_least_16_chars!',
     });
     expect(env.NODE_ENV).toBe(NodeEnv.Production);
     expect(env.POSTGRES_PASSWORD).toBe('real_production_db_secret_123!');
@@ -135,6 +139,8 @@ describe('validateEnv', () => {
         CLOUDINARY_CLOUD_NAME: 'prod-cloud',
         CLOUDINARY_API_KEY: 'prod-api-key-123',
         CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
+        JWT_ACCESS_SECRET: 'prod_access_secret_key_at_least_16_chars!',
+        JWT_REFRESH_SECRET: 'prod_refresh_secret_key_at_least_16_chars!',
       }),
     ).toThrow(/POSTGRES_PASSWORD: must not use a placeholder secret in production/);
   });
@@ -151,6 +157,8 @@ describe('validateEnv', () => {
         CLOUDINARY_CLOUD_NAME: 'prod-cloud',
         CLOUDINARY_API_KEY: 'prod-api-key-123',
         CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
+        JWT_ACCESS_SECRET: 'prod_access_secret_key_at_least_16_chars!',
+        JWT_REFRESH_SECRET: 'prod_refresh_secret_key_at_least_16_chars!',
       }),
     ).toThrow(/REDIS_PASSWORD: must not use a placeholder secret in production/);
   });
@@ -166,6 +174,8 @@ describe('validateEnv', () => {
         CLOUDINARY_CLOUD_NAME: 'prod-cloud',
         CLOUDINARY_API_KEY: 'prod-api-key-123',
         CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
+        JWT_ACCESS_SECRET: 'prod_access_secret_key_at_least_16_chars!',
+        JWT_REFRESH_SECRET: 'prod_refresh_secret_key_at_least_16_chars!',
       }),
     ).toThrow(/CRYPTO_ENCRYPTION_KEY: must not use a placeholder secret in production/);
   });
@@ -182,8 +192,28 @@ describe('validateEnv', () => {
         CLOUDINARY_CLOUD_NAME: 'prod-cloud',
         CLOUDINARY_API_KEY: 'prod-api-key-123',
         CLOUDINARY_API_SECRET: 'change_me_cloudinary_api_secret',
+        JWT_ACCESS_SECRET: 'prod_access_secret_key_at_least_16_chars!',
+        JWT_REFRESH_SECRET: 'prod_refresh_secret_key_at_least_16_chars!',
       }),
     ).toThrow(/CLOUDINARY_API_SECRET: must not use a placeholder secret in production/);
+  });
+
+  it('fails in Production when JWT secrets are placeholders', () => {
+    const prodKey = Buffer.from('12345678901234567890123456789012').toString('base64');
+    expect(() =>
+      validateEnv({
+        ...validBaseEnv,
+        NODE_ENV: NodeEnv.Production,
+        POSTGRES_PASSWORD: 'secure_db_password_789',
+        REDIS_PASSWORD: 'secure_redis_password_789',
+        CRYPTO_ENCRYPTION_KEY: prodKey,
+        CLOUDINARY_CLOUD_NAME: 'prod-cloud',
+        CLOUDINARY_API_KEY: 'prod-api-key-123',
+        CLOUDINARY_API_SECRET: 'prod-api-secret-value-789',
+        JWT_ACCESS_SECRET: 'change_me_locally_jwt_access_secret',
+        JWT_REFRESH_SECRET: 'prod_refresh_secret_key_at_least_16_chars!',
+      }),
+    ).toThrow(/JWT_ACCESS_SECRET: must not use a placeholder secret in production/);
   });
 
   it('fails with invalid NODE_ENV', () => {

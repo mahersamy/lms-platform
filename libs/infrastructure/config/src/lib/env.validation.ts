@@ -8,8 +8,15 @@ import {
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
+
+export enum CookieSameSite {
+  Lax = 'lax',
+  Strict = 'strict',
+  None = 'none',
+}
 
 export enum NodeEnv {
   Development = 'development',
@@ -104,6 +111,55 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   @Matches(/\S/)
   CLOUDINARY_API_SECRET!: string;
+
+  // ---------------------------------------------------------------------------
+  // Authentication / JWT & Cookies
+  // ---------------------------------------------------------------------------
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(16, { message: 'JWT_ACCESS_SECRET: must be at least 16 characters long' })
+  @Matches(/\S/)
+  JWT_ACCESS_SECRET!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(16, { message: 'JWT_REFRESH_SECRET: must be at least 16 characters long' })
+  @Matches(/\S/)
+  JWT_REFRESH_SECRET!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(60)
+  @Max(86400)
+  JWT_ACCESS_EXPIRES_IN_SECONDS = 900;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(300)
+  @Max(2592000)
+  JWT_REFRESH_EXPIRES_IN_SECONDS = 604800;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  AUTH_REFRESH_COOKIE_NAME = 'lms_refresh_token';
+
+  @IsOptional()
+  @IsString()
+  AUTH_COOKIE_DOMAIN?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  AUTH_COOKIE_PATH = '/api/v1/auth';
+
+  @IsEnum(CookieSameSite)
+  AUTH_COOKIE_SAME_SITE: CookieSameSite = CookieSameSite.Lax;
+
+  @IsOptional()
+  @IsString()
+  AUTH_COOKIE_SECURE?: string;
 }
 
 export type Env = EnvironmentVariables;
@@ -111,6 +167,8 @@ export type Env = EnvironmentVariables;
 const PLACEHOLDER_SECRETS = new Set([
   'change_me_locally',
   'change_me_cloudinary_api_secret',
+  'change_me_locally_jwt_access_secret',
+  'change_me_locally_jwt_refresh_secret',
 ]);
 
 function validateCryptoSecrets(env: EnvironmentVariables): void {
@@ -153,6 +211,14 @@ function validateProductionSecrets(env: EnvironmentVariables): void {
 
   if (PLACEHOLDER_SECRETS.has(env.CLOUDINARY_API_SECRET.toLowerCase())) {
     errors.push('  - CLOUDINARY_API_SECRET: must not use a placeholder secret in production');
+  }
+
+  if (PLACEHOLDER_SECRETS.has(env.JWT_ACCESS_SECRET.toLowerCase())) {
+    errors.push('  - JWT_ACCESS_SECRET: must not use a placeholder secret in production');
+  }
+
+  if (PLACEHOLDER_SECRETS.has(env.JWT_REFRESH_SECRET.toLowerCase())) {
+    errors.push('  - JWT_REFRESH_SECRET: must not use a placeholder secret in production');
   }
 
   if (errors.length > 0) {

@@ -30,6 +30,20 @@ export interface AppConfig {
     readonly apiKey: string;
     readonly apiSecret: string;
   };
+  readonly auth: {
+    readonly jwtAccessSecret: string;
+    readonly jwtRefreshSecret: string;
+    readonly accessTokenTtlSeconds: number;
+    readonly refreshTokenTtlSeconds: number;
+    readonly refreshCookie: {
+      readonly name: string;
+      readonly domain?: string;
+      readonly path: string;
+      readonly sameSite: 'lax' | 'strict' | 'none';
+      readonly secure: boolean;
+      readonly httpOnly: true;
+    };
+  };
 }
 
 export function buildConfig(env: Env): AppConfig {
@@ -69,6 +83,25 @@ export function buildConfig(env: Env): AppConfig {
       cloudName: env.CLOUDINARY_CLOUD_NAME,
       apiKey: env.CLOUDINARY_API_KEY,
       apiSecret: env.CLOUDINARY_API_SECRET,
+    },
+    auth: {
+      jwtAccessSecret: env.JWT_ACCESS_SECRET,
+      jwtRefreshSecret: env.JWT_REFRESH_SECRET,
+      accessTokenTtlSeconds: env.JWT_ACCESS_EXPIRES_IN_SECONDS,
+      refreshTokenTtlSeconds: env.JWT_REFRESH_EXPIRES_IN_SECONDS,
+      refreshCookie: {
+        name: env.AUTH_REFRESH_COOKIE_NAME,
+        domain: env.AUTH_COOKIE_DOMAIN?.trim() || undefined,
+        path: env.AUTH_COOKIE_PATH,
+        sameSite: env.AUTH_COOKIE_SAME_SITE,
+        secure:
+          env.AUTH_COOKIE_SAME_SITE === 'none'
+            ? true
+            : env.AUTH_COOKIE_SECURE !== undefined
+              ? env.AUTH_COOKIE_SECURE === 'true'
+              : env.NODE_ENV === 'production',
+        httpOnly: true,
+      },
     },
   };
 }

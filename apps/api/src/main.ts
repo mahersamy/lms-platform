@@ -1,6 +1,7 @@
 import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app/app.module';
 import type { AppConfig } from '@lms/infra-config';
 import { APP_CONFIG } from '@lms/infra-config';
@@ -11,6 +12,7 @@ async function bootstrap() {
   // ─── Security: Helmet HTTP headers ────────────────────────────────────
   // Apply early, before any request is processed.
   app.use(helmet());
+  app.use(cookieParser());
 
   // ─── App config (single source of truth) ─────────────────────────────
   const config = app.get<AppConfig>(APP_CONFIG);
