@@ -24,10 +24,6 @@ export interface TokenService {
     payload: Omit<RefreshTokenPayload, 'jti'>,
   ): Promise<IssuedToken>;
 
-  verifyAccessToken(token: string): Promise<AccessTokenPayload>;
-
-  verifyRefreshToken(token: string): Promise<RefreshTokenPayload>;
-
   hashRefreshToken(token: string): string;
 
   getRefreshTokenExpiresAt(now?: Date): Date;

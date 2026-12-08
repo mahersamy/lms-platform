@@ -51,16 +51,6 @@ export class JwtTokenService implements TokenService {
     return { token, expiresAt };
   }
 
-  async verifyAccessToken(token: string): Promise<AccessTokenPayload> {
-    try {
-      return await this.jwtService.verifyAsync<AccessTokenPayload>(token, {
-        secret: this.config.auth.jwtAccessSecret,
-      });
-    } catch {
-      throw new InvalidCredentialsError('Invalid or expired access token');
-    }
-  }
-
   async verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
     try {
       return await this.jwtService.verifyAsync<RefreshTokenPayload>(token, {

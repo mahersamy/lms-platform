@@ -7,6 +7,5 @@ export interface AuthenticatedPrincipal {
 export interface RefreshPrincipal {
   userId: string;
   sessionId: string;
-  tokenId: string;
   refreshToken: string;
 }

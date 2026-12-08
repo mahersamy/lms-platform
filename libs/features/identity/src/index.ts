@@ -4,4 +4,4 @@ export * from './lib/presentation/decorators/current-user.decorator';
 export type {
   AuthenticatedPrincipal,
   RefreshPrincipal,
-} from './lib/presentation/auth/principals';
+} from './lib/presentation/principals';

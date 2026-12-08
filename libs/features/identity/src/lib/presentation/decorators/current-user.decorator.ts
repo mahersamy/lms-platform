@@ -3,7 +3,7 @@ import type { LoginUserOutput } from '../../application/use-cases/login-user/log
 import type {
   AuthenticatedPrincipal,
   RefreshPrincipal,
-} from '../auth/principals';
+} from '../principals';
 
 export const CurrentUser = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): AuthenticatedPrincipal =>

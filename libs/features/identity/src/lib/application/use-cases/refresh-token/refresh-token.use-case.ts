@@ -28,23 +28,13 @@ export class RefreshTokenUseCase {
   ) {}
 
   async execute(input: RefreshTokenInput): Promise<LoginSessionOutput> {
-    if (
-      typeof input.refreshToken !== 'string' ||
-      input.refreshToken.trim().length === 0
-    ) {
-      throw new InvalidCredentialsError('Refresh token is required');
-    }
-
-    const claims = await this.tokenService.verifyRefreshToken(
-      input.refreshToken,
-    );
     const expectedRefreshTokenHash = this.tokenService.hashRefreshToken(
       input.refreshToken,
     );
 
     const newRefreshToken = await this.tokenService.issueRefreshToken({
-      sub: claims.sub,
-      sessionId: claims.sessionId,
+      sub: input.userId,
+      sessionId: input.sessionId,
     });
     const newRefreshTokenHash = this.tokenService.hashRefreshToken(
       newRefreshToken.token,
@@ -53,7 +43,7 @@ export class RefreshTokenUseCase {
     return this.transactionManager.run(async () => {
       const now = new Date();
       const rotatedSession = await this.sessionRepository.rotateRefreshToken({
-        sessionId: claims.sessionId,
+        sessionId: input.sessionId,
         expectedRefreshTokenHash,
         newRefreshTokenHash,
         newExpiresAt: newRefreshToken.expiresAt,
@@ -64,7 +54,7 @@ export class RefreshTokenUseCase {
         throw new InvalidSessionError();
       }
 
-      const user = await this.userRepository.findById(claims.sub);
+      const user = await this.userRepository.findById(input.userId);
       if (!user || !user.id) {
         throw new InvalidCredentialsError();
       }

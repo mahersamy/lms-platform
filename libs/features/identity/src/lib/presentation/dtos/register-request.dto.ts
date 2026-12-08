@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString, IsStrongPassword, MaxLength, MinLength } from 'class-validator';
 import { NormalizedEmail } from './email.decorator';
 
 export class RegisterRequestDto {
@@ -8,6 +8,7 @@ export class RegisterRequestDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
+  @IsStrongPassword()
   @MaxLength(128)
   password!: string;
 }

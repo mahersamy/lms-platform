@@ -1,7 +1,3 @@
-export type LogoutInput =
-  | {
-      sessionId: string;
-    }
-  | {
-      refreshToken?: string;
-    };
+export interface LogoutInput {
+  sessionId: string;
+}

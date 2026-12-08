@@ -24,7 +24,7 @@ import { RefreshCookieService } from './presentation/services/refresh-cookie.ser
 import { JwtAccessStrategy } from './presentation/strategies/jwt-access.strategy';
 import { JwtRefreshStrategy } from './presentation/strategies/jwt-refresh.strategy';
 import { LocalStrategy } from './presentation/strategies/local.strategy';
-import { STRATEGY } from './presentation/auth/strategy-names';
+import { STRATEGY } from './presentation/strategies/strategy-names';
 
 @Module({
   imports: [

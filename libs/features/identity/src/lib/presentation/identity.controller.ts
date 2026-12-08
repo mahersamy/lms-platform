@@ -8,6 +8,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AccountDisabledError } from '../application/errors/account-disabled.error';
 import { InvalidCredentialsError } from '../application/errors/invalid-credentials.error';
 import { GetCurrentUserUseCase } from '../application/use-cases/get-current-user/get-current-user.use-case';
@@ -20,7 +21,7 @@ import { InvalidSessionError } from '../domain';
 import type {
   AuthenticatedPrincipal,
   RefreshPrincipal,
-} from './auth/principals';
+} from './principals';
 import {
   CurrentLoginUser,
   CurrentRefresh,
@@ -50,9 +51,10 @@ export class IdentityController {
     private readonly logoutUseCase: LogoutUseCase,
     private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
     private readonly refreshCookieService: RefreshCookieService,
-  ) {}
+  ) { }
 
   @Post('register')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   async register(
     @Body() dto: RegisterRequestDto,
@@ -67,6 +69,7 @@ export class IdentityController {
 
   @Post('login')
   @UseGuards(LocalAuthGuard)
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() _dto: LoginRequestDto,
@@ -86,6 +89,7 @@ export class IdentityController {
 
   @Post('refresh')
   @UseGuards(JwtRefreshGuard)
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async refresh(
     @CurrentRefresh() principal: RefreshPrincipal,
@@ -93,6 +97,8 @@ export class IdentityController {
   ): Promise<LoginResponseDto> {
     try {
       const result = await this.refreshTokenUseCase.execute({
+        userId: principal.userId,
+        sessionId: principal.sessionId,
         refreshToken: principal.refreshToken,
       });
 
