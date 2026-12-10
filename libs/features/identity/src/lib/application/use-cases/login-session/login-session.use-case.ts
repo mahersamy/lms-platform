@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { TransactionManager } from '@lms/infra-database';
+import {
+  TRANSACTION_MANAGER,
+  type TransactionManager,
+} from '@lms/shared-transaction';
 import { Session } from '../../../domain';
 import {
   SESSION_REPOSITORY,
@@ -20,6 +23,7 @@ export class LoginSessionUseCase {
     private readonly sessionRepository: SessionRepository,
     @Inject(TOKEN_SERVICE)
     private readonly tokenService: TokenService,
+    @Inject(TRANSACTION_MANAGER)
     private readonly transactionManager: TransactionManager,
   ) {}
 
@@ -31,7 +35,7 @@ export class LoginSessionUseCase {
   async createSessionForUser(
     user: LoginUserOutput,
   ): Promise<LoginSessionOutput> {
-    return this.transactionManager.run(async () => {
+    return this.transactionManager.runInTransaction(async () => {
       const initialExpiresAt = this.tokenService.getRefreshTokenExpiresAt();
       // Create the session row first so PostgreSQL generates the session UUID inside the transaction.
       const pendingSession = await this.sessionRepository.save(

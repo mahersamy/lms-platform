@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { TransactionManager } from '@lms/infra-database';
+import {
+  TRANSACTION_MANAGER,
+  type TransactionManager,
+} from '@lms/shared-transaction';
 import { ConflictError } from '@lms/shared-kernel';
 import { AuthenticationIdentity, Email, User } from '../../../domain';
 import { EmailAlreadyInUseError } from '../../errors/email-already-in-use.error';
@@ -7,6 +10,7 @@ import {
   AUTHENTICATION_IDENTITY_REPOSITORY,
   type AuthenticationIdentityRepository,
 } from '../../ports/authentication-identity.repository';
+import { PASSWORD_HASHER, type PasswordHasher } from '../../ports/password-hasher';
 
 import {
   USER_REPOSITORY,
@@ -14,7 +18,6 @@ import {
 } from '../../ports/user.repository';
 import type { RegisterUserInput } from './register-user.input';
 import type { RegisterUserOutput } from './register-user.output';
-import { PasswordHashService } from '@lms/infra-crypto';
 
 @Injectable()
 export class RegisterUserUseCase {
@@ -23,7 +26,9 @@ export class RegisterUserUseCase {
     private readonly userRepository: UserRepository,
     @Inject(AUTHENTICATION_IDENTITY_REPOSITORY)
     private readonly authenticationIdentityRepository: AuthenticationIdentityRepository,
-    private readonly passwordHasher: PasswordHashService,
+    @Inject(PASSWORD_HASHER)
+    private readonly passwordHasher: PasswordHasher,
+    @Inject(TRANSACTION_MANAGER)
     private readonly transactionManager: TransactionManager,
   ) {}
 
@@ -41,7 +46,7 @@ export class RegisterUserUseCase {
 
     let savedUser: User;
     try {
-      savedUser = await this.transactionManager.run(async () => {
+      savedUser = await this.transactionManager.runInTransaction(async () => {
         const persistedUser = await this.userRepository.save(user);
 
         if (!persistedUser.id) {

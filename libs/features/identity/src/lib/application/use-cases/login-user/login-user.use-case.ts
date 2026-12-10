@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { PasswordHashService } from '@lms/infra-crypto';
 
 import { AuthenticationProvider, Email, UserStatus } from '../../../domain';
 import { AccountDisabledError } from '../../errors/account-disabled.error';
@@ -8,6 +7,7 @@ import {
   AUTHENTICATION_IDENTITY_REPOSITORY,
   type AuthenticationIdentityRepository,
 } from '../../ports/authentication-identity.repository';
+import { PASSWORD_HASHER, type PasswordHasher } from '../../ports/password-hasher';
 import {
   USER_REPOSITORY,
   type UserRepository,
@@ -22,7 +22,8 @@ export class LoginUserUseCase {
     private readonly userRepository: UserRepository,
     @Inject(AUTHENTICATION_IDENTITY_REPOSITORY)
     private readonly authenticationIdentityRepository: AuthenticationIdentityRepository,
-    private readonly passwordHasher: PasswordHashService,
+    @Inject(PASSWORD_HASHER)
+    private readonly passwordHasher: PasswordHasher,
   ) {}
 
   async execute(input: LoginUserInput): Promise<LoginUserOutput> {

@@ -32,6 +32,9 @@
       "@lms/shared-kernel": [
         "./libs/shared/kernel/src/index.ts"
       ],
+      "@lms/shared-transaction": [
+        "./libs/shared/transaction/src/index.ts"
+      ],
       "@lms/infra-http": [
         "./libs/infrastructure/http/src/index.ts"
       ],

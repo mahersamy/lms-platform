@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { TransactionManager } from '@lms/infra-database';
+import {
+  TRANSACTION_MANAGER,
+  type TransactionManager,
+} from '@lms/shared-transaction';
 import { InvalidSessionError, UserStatus } from '../../../domain';
 import { AccountDisabledError } from '../../errors/account-disabled.error';
 import { InvalidCredentialsError } from '../../errors/invalid-credentials.error';
@@ -24,6 +27,7 @@ export class RefreshTokenUseCase {
     private readonly sessionRepository: SessionRepository,
     @Inject(TOKEN_SERVICE)
     private readonly tokenService: TokenService,
+    @Inject(TRANSACTION_MANAGER)
     private readonly transactionManager: TransactionManager,
   ) {}
 
@@ -40,7 +44,7 @@ export class RefreshTokenUseCase {
       newRefreshToken.token,
     );
 
-    return this.transactionManager.run(async () => {
+    return this.transactionManager.runInTransaction(async () => {
       const now = new Date();
       const rotatedSession = await this.sessionRepository.rotateRefreshToken({
         sessionId: input.sessionId,
