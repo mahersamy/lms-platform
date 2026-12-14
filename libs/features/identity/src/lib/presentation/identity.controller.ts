@@ -9,6 +9,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import {
+  ApiBearerAuth,
+  ApiCookieAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AccountDisabledError } from '../application/errors/account-disabled.error';
 import { InvalidCredentialsError } from '../application/errors/invalid-credentials.error';
 import { GetCurrentUserUseCase } from '../application/use-cases/get-current-user/get-current-user.use-case';
@@ -42,6 +49,7 @@ import {
   type CookieResponse,
 } from './services/refresh-cookie.service';
 
+@ApiTags('Identity')
 @Controller('auth')
 export class IdentityController {
   constructor(
@@ -53,6 +61,15 @@ export class IdentityController {
     private readonly refreshCookieService: RefreshCookieService,
   ) { }
 
+  @ApiOperation({ summary: 'Register a new user' })
+  @ApiResponse({
+    status: 201,
+    description: 'User registered successfully',
+    type: RegisterResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid request payload' })
+  @ApiResponse({ status: 409, description: 'Email is already in use' })
+  @ApiResponse({ status: 429, description: 'Too many registration attempts' })
   @Post('register')
   @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
@@ -67,6 +84,18 @@ export class IdentityController {
     return RegisterResponseDto.fromOutput(result);
   }
 
+  @ApiOperation({ summary: 'Log in and create a session' })
+  @ApiResponse({
+    status: 200,
+    description: 'Login successful; refresh cookie is set',
+    type: LoginResponseDto,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Invalid credentials or account is not allowed to log in',
+  })
+  @ApiResponse({ status: 403, description: 'Account is suspended or deactivated' })
+  @ApiResponse({ status: 429, description: 'Too many login attempts' })
   @Post('login')
   @UseGuards(LocalAuthGuard)
   @Throttle({ default: { limit: 3, ttl: 60000 } })
@@ -87,6 +116,19 @@ export class IdentityController {
     return LoginResponseDto.fromSessionOutput(result);
   }
 
+  @ApiOperation({ summary: 'Refresh the access token' })
+  @ApiCookieAuth('refresh-token')
+  @ApiResponse({
+    status: 200,
+    description: 'Tokens refreshed successfully',
+    type: LoginResponseDto,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Refresh token is invalid, expired, or revoked',
+  })
+  @ApiResponse({ status: 403, description: 'Account is suspended or deactivated' })
+  @ApiResponse({ status: 429, description: 'Too many refresh attempts' })
   @Post('refresh')
   @UseGuards(JwtRefreshGuard)
   @Throttle({ default: { limit: 3, ttl: 60000 } })
@@ -121,6 +163,13 @@ export class IdentityController {
     }
   }
 
+  @ApiOperation({ summary: 'Log out and revoke the current session' })
+  @ApiCookieAuth('refresh-token')
+  @ApiResponse({
+    status: 204,
+    description: 'Session revoked and refresh cookie cleared',
+  })
+  @ApiResponse({ status: 401, description: 'Refresh token is invalid or missing' })
   @Post('logout')
   @UseGuards(JwtRefreshGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -137,6 +186,14 @@ export class IdentityController {
     }
   }
 
+  @ApiOperation({ summary: 'Get the current authenticated user' })
+  @ApiBearerAuth('access-token')
+  @ApiResponse({
+    status: 200,
+    description: 'Current user returned successfully',
+    type: AuthenticatedUserResponseDto,
+  })
+  @ApiResponse({ status: 401, description: 'Access token is missing or invalid' })
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)

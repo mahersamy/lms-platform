@@ -6,6 +6,7 @@ allowBuilds:
   "@nestjs/core": false
   esbuild: true
   argon2: true
+  '@scarf/scarf': false
 minimumReleaseAgeExclude:
   - '@nx/devkit@24.0.5'
   - '@nx/js@24.0.5'

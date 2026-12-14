@@ -1,8 +1,10 @@
 import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app/app.module';
+import { createSwaggerConfig } from './app/config/swagger.config';
 import type { AppConfig } from '@lms/infra-config';
 import { APP_CONFIG } from '@lms/infra-config';
 
@@ -40,6 +42,15 @@ async function bootstrap() {
     }),
   );
 
+  // ─── Swagger / OpenAPI (non-production only) ──────────────────────────
+  if (!config.app.isProduction) {
+    const swaggerConfig = createSwaggerConfig(config.auth.refreshCookie.name);
+    const documentFactory = () =>
+      SwaggerModule.createDocument(app, swaggerConfig);
+
+    SwaggerModule.setup('docs', app, documentFactory);
+  }
+
   // ─── Graceful shutdown ────────────────────────────────────────────────
   app.enableShutdownHooks();
 
@@ -57,6 +68,9 @@ async function bootstrap() {
   }
 
   Logger.log(`🚀 Application is running on: http://localhost:${port}/${globalPrefix}/v1`);
+  if (!config.app.isProduction) {
+    Logger.log(`📚 Swagger UI is available on: http://localhost:${port}/docs`);
+  }
 }
 
 bootstrap();
