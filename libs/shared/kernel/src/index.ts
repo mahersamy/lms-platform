@@ -12,3 +12,6 @@ export { NotFoundError, ConflictError, ReferenceError } from './lib/errors/commo
 // Types / utilities
 export { Result } from './lib/types/result';
 
+// Auth contracts
+export type { AuthenticatedPrincipal } from './lib/auth/authenticated-principal';
+

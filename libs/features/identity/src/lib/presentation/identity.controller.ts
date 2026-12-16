@@ -16,6 +16,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { CurrentUser, JwtAuthGuard } from '@lms/infra-http';
+import type { AuthenticatedPrincipal } from '@lms/shared-kernel';
 import { AccountDisabledError } from '../application/errors/account-disabled.error';
 import { InvalidCredentialsError } from '../application/errors/invalid-credentials.error';
 import { GetCurrentUserUseCase } from '../application/use-cases/get-current-user/get-current-user.use-case';
@@ -25,14 +27,8 @@ import { LogoutUseCase } from '../application/use-cases/logout/logout.use-case';
 import { RefreshTokenUseCase } from '../application/use-cases/refresh-token/refresh-token.use-case';
 import { RegisterUserUseCase } from '../application/use-cases/register-user/register-user.use-case';
 import { InvalidSessionError } from '../domain';
-import type {
-  AuthenticatedPrincipal,
-  RefreshPrincipal,
-} from './principals';
 import {
-  CurrentLoginUser,
   CurrentRefresh,
-  CurrentUser,
 } from './decorators/current-user.decorator';
 import {
   AuthenticatedUserResponseDto,
@@ -41,13 +37,13 @@ import {
 } from './dtos/auth-response.dto';
 import { LoginRequestDto } from './dtos/login-request.dto';
 import { RegisterRequestDto } from './dtos/register-request.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import {
   RefreshCookieService,
   type CookieResponse,
 } from './services/refresh-cookie.service';
+import type { RefreshTokenInput } from '../application/use-cases/refresh-token/refresh-token.input';
 
 @ApiTags('Identity')
 @Controller('auth')
@@ -102,7 +98,7 @@ export class IdentityController {
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() _dto: LoginRequestDto,
-    @CurrentLoginUser() user: LoginUserOutput,
+    @CurrentUser() user: LoginUserOutput,
     @Res({ passthrough: true }) res: CookieResponse,
   ): Promise<LoginResponseDto> {
     const result = await this.loginSessionUseCase.createSessionForUser(user);
@@ -134,7 +130,7 @@ export class IdentityController {
   @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async refresh(
-    @CurrentRefresh() principal: RefreshPrincipal,
+    @CurrentRefresh() principal: RefreshTokenInput,
     @Res({ passthrough: true }) res: CookieResponse,
   ): Promise<LoginResponseDto> {
     try {
@@ -174,7 +170,7 @@ export class IdentityController {
   @UseGuards(JwtRefreshGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
-    @CurrentRefresh() principal: RefreshPrincipal,
+    @CurrentRefresh() principal: RefreshTokenInput,
     @Res({ passthrough: true }) res: CookieResponse,
   ): Promise<void> {
     try {

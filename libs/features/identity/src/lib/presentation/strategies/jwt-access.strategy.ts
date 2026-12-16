@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { APP_CONFIG, type AppConfig } from '@lms/infra-config';
+import type { AuthenticatedPrincipal } from '@lms/shared-kernel';
 import type { AccessTokenPayload } from '../../application/ports/token.service';
-import type { AuthenticatedPrincipal } from '../principals';
 import { STRATEGY } from './strategy-names';
 
 @Injectable()

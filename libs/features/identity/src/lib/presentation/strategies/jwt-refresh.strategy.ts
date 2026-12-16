@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { APP_CONFIG, type AppConfig } from '@lms/infra-config';
 import type { RefreshTokenPayload } from '../../application/ports/token.service';
-import type { RefreshPrincipal } from '../principals';
+import type { RefreshTokenInput } from '../../application/use-cases/refresh-token/refresh-token.input';
 import { STRATEGY } from './strategy-names';
 
 interface CookieRequest {
@@ -38,7 +38,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
     this.cookieName = cookieName;
   }
 
-  validate(req: CookieRequest, payload: RefreshTokenPayload): RefreshPrincipal {
+  validate(req: CookieRequest, payload: RefreshTokenPayload): RefreshTokenInput {
     return {
       userId: payload.sub,
       sessionId: payload.sessionId,

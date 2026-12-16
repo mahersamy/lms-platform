@@ -18,7 +18,6 @@ import { DrizzleSessionRepository } from './infrastructure/persistence/drizzle/d
 import { DrizzleUserRepository } from './infrastructure/persistence/drizzle/drizzle-user.repository';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service';
 import { PasswordHasherAdapter } from './infrastructure/security/password-hasher.adapter';
-import { JwtAuthGuard } from './presentation/guards/jwt-auth.guard';
 import { JwtRefreshGuard } from './presentation/guards/jwt-refresh.guard';
 import { LocalAuthGuard } from './presentation/guards/local-auth.guard';
 import { IdentityController } from './presentation/identity.controller';
@@ -51,7 +50,6 @@ import { STRATEGY } from './presentation/strategies/strategy-names';
     LocalStrategy,
     LocalAuthGuard,
     JwtAccessStrategy,
-    JwtAuthGuard,
     JwtRefreshStrategy,
     JwtRefreshGuard,
     {
@@ -77,7 +75,6 @@ import { STRATEGY } from './presentation/strategies/strategy-names';
   ],
   exports: [
     CryptoModule,
-    JwtAuthGuard,
     RegisterUserUseCase,
     LoginUserUseCase,
     LoginSessionUseCase,
