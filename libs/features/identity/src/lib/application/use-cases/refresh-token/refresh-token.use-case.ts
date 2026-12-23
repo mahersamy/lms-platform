@@ -44,7 +44,9 @@ export class RefreshTokenUseCase {
       newRefreshToken.token,
     );
 
-    return this.transactionManager.runInTransaction(async () => {
+    const result = await this.transactionManager.runInTransaction<
+      { disabled: true } | { disabled: false; output: LoginSessionOutput }
+    >(async () => {
       const now = new Date();
       const rotatedSession = await this.sessionRepository.rotateRefreshToken({
         sessionId: input.sessionId,
@@ -63,12 +65,16 @@ export class RefreshTokenUseCase {
         throw new InvalidCredentialsError();
       }
 
+      // Return before throwing so the transaction commits session revocation
+      // instead of rolling it back when AccountDisabledError is thrown.
+      // Note: under READ COMMITTED, an admin suspension occurring concurrently
+      // after findById() is enforced on the next /me or /refresh request.
       if (
         user.status === UserStatus.SUSPENDED ||
         user.status === UserStatus.DEACTIVATED
       ) {
         await this.sessionRepository.revokeById(rotatedSession.id, now);
-        throw new AccountDisabledError();
+        return { disabled: true };
       }
 
       const accessToken = await this.tokenService.issueAccessToken({
@@ -78,20 +84,29 @@ export class RefreshTokenUseCase {
       });
 
       return {
-        accessToken: accessToken.token,
-        accessTokenExpiresAt: accessToken.expiresAt,
-        refreshToken: newRefreshToken.token,
-        refreshTokenExpiresAt: newRefreshToken.expiresAt,
-        sessionId: rotatedSession.id,
-        user: {
-          id: user.id,
-          email: user.email.value,
-          status: user.status,
-          emailVerifiedAt: user.emailVerifiedAt,
-          isEmailVerified: user.isEmailVerified,
-          canAccessProtectedFeatures: user.status === UserStatus.ACTIVE,
+        disabled: false,
+        output: {
+          accessToken: accessToken.token,
+          accessTokenExpiresAt: accessToken.expiresAt,
+          refreshToken: newRefreshToken.token,
+          refreshTokenExpiresAt: newRefreshToken.expiresAt,
+          sessionId: rotatedSession.id,
+          user: {
+            id: user.id,
+            email: user.email.value,
+            status: user.status,
+            emailVerifiedAt: user.emailVerifiedAt,
+            isEmailVerified: user.isEmailVerified,
+            canAccessProtectedFeatures: user.status === UserStatus.ACTIVE,
+          },
         },
       };
     });
+
+    if (result.disabled) {
+      throw new AccountDisabledError();
+    }
+
+    return result.output;
   }
 }

@@ -67,7 +67,7 @@ export class IdentityController {
   @ApiResponse({ status: 409, description: 'Email is already in use' })
   @ApiResponse({ status: 429, description: 'Too many registration attempts' })
   @Post('register')
-  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Throttle({ long: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.CREATED)
   async register(
     @Body() dto: RegisterRequestDto,
@@ -94,7 +94,7 @@ export class IdentityController {
   @ApiResponse({ status: 429, description: 'Too many login attempts' })
   @Post('login')
   @UseGuards(LocalAuthGuard)
-  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Throttle({ long: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() _dto: LoginRequestDto,
@@ -127,7 +127,7 @@ export class IdentityController {
   @ApiResponse({ status: 429, description: 'Too many refresh attempts' })
   @Post('refresh')
   @UseGuards(JwtRefreshGuard)
-  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Throttle({ long: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   async refresh(
     @CurrentRefresh() principal: RefreshTokenInput,
