@@ -29,6 +29,7 @@ export default [
             { sourceTag: "level:service", onlyDependOnLibsWithTags: ["level:base", "type:shared"] },
 
             { sourceTag: "scope:identity", onlyDependOnLibsWithTags: ["scope:identity", "scope:shared"] },
+            { sourceTag: "scope:academy", onlyDependOnLibsWithTags: ["scope:academy", "scope:shared"] },
             { sourceTag: "scope:courses", onlyDependOnLibsWithTags: ["scope:courses", "scope:shared"] },
             { sourceTag: "scope:enrollments", onlyDependOnLibsWithTags: ["scope:enrollments", "scope:shared"] },
             { sourceTag: "scope:assessments", onlyDependOnLibsWithTags: ["scope:assessments", "scope:shared"] },

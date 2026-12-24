@@ -20,6 +20,9 @@
       "@lms/identity": [
         "./libs/features/identity/src/index.ts"
       ],
+      "@lms/academy": [
+        "./libs/features/academy/src/index.ts"
+      ],
       "@lms/infra-config": [
         "./libs/infrastructure/config/src/index.ts"
       ],

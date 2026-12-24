@@ -1,0 +1,600 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1ba99245-713d-48bd-bf26-96d9a83bac2b",
+  "prevIds": [
+    "9ab0e1f6-30fb-487e-8276-dc7afd26c2f0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "academies"
+      ],
+      "writes": [
+        "s|tbl|public.academies",
+        "n|tbl|public.academies",
+        "e|tbl|public.academies",
+        "n|rel|public.academies",
+        "n|type|public.academies",
+        "n|rel|public.academies_pkey",
+        "n|rel|public.academies_slug_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "academy_memberships"
+      ],
+      "writes": [
+        "s|tbl|public.academy_memberships",
+        "n|tbl|public.academy_memberships",
+        "e|tbl|public.academy_memberships",
+        "n|rel|public.academy_memberships",
+        "n|type|public.academy_memberships",
+        "n|rel|public.academy_memberships_pkey",
+        "n|rel|public.uq_academy_memberships_academy_user"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "academy_memberships",
+        "idx_academy_memberships_user_status"
+      ],
+      "writes": [
+        "s|idx|public.idx_academy_memberships_user_status",
+        "n|idx|public.idx_academy_memberships_user_status",
+        "e|idx|public.idx_academy_memberships_user_status",
+        "n|rel|public.idx_academy_memberships_user_status"
+      ],
+      "reads": [
+        "n|tbl|public.academy_memberships",
+        "n|sch|public",
+        "n|col|public.academy_memberships.user_id",
+        "n|col|public.academy_memberships.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "academy_memberships",
+        "idx_academy_memberships_academy_status"
+      ],
+      "writes": [
+        "s|idx|public.idx_academy_memberships_academy_status",
+        "n|idx|public.idx_academy_memberships_academy_status",
+        "e|idx|public.idx_academy_memberships_academy_status",
+        "n|rel|public.idx_academy_memberships_academy_status"
+      ],
+      "reads": [
+        "n|tbl|public.academy_memberships",
+        "n|sch|public",
+        "n|col|public.academy_memberships.academy_id",
+        "n|col|public.academy_memberships.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "academy_memberships",
+        "academy_one_active_owner"
+      ],
+      "writes": [
+        "s|idx|public.academy_one_active_owner",
+        "n|idx|public.academy_one_active_owner",
+        "e|idx|public.academy_one_active_owner",
+        "n|rel|public.academy_one_active_owner"
+      ],
+      "reads": [
+        "n|tbl|public.academy_memberships",
+        "n|sch|public",
+        "n|col|public.academy_memberships.academy_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "academy_memberships"
+      ],
+      "writes": [
+        "s|fk|public.academy_memberships.academy_memberships_academy_id_academies_id_fkey",
+        "n|fk|public.academy_memberships.academy_memberships_academy_id_academies_id_fkey",
+        "e|fk|public.academy_memberships.academy_memberships_academy_id_academies_id_fkey",
+        "n|con|public.academy_memberships.academy_memberships_academy_id_academies_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.academy_memberships",
+        "n|sch|public",
+        "n|tbl|public.academies",
+        "n|sch|public",
+        "n|col|public.academy_memberships.academy_id",
+        "n|col|public.academies.id",
+        "e|uniqueness|public.academies.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "academies",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "academy_memberships",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "name",
+        "type": "varchar(120)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "slug",
+        "type": "varchar(63)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "logo",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "status",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "academy_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "role",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "status",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "joined_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "idx_academy_memberships_user_status",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "idx_academy_memberships_academy_status",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "academy_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "academy_one_active_owner",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "academy_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"role\" = 'OWNER' AND \"status\" = 'ACTIVE'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "academy_memberships_academy_id_academies_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "academy_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "academies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "academies_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "academy_memberships_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "uq_academy_memberships_academy_user",
+        "nameExplicit": true,
+        "columns": [
+          "academy_id",
+          "user_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "academies_slug_key",
+        "nameExplicit": false,
+        "columns": [
+          "slug"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academies",
+        "name": "chk_academies_status",
+        "value": "\"status\" IN ('PENDING', 'ACTIVE', 'SUSPENDED', 'ARCHIVED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "chk_academy_memberships_role",
+        "value": "\"role\" IN ('OWNER', 'ADMIN', 'INSTRUCTOR', 'STUDENT')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "academy_memberships",
+        "name": "chk_academy_memberships_status",
+        "value": "\"status\" IN ('INVITED', 'ACTIVE', 'SUSPENDED', 'REVOKED')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

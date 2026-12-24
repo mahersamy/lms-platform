@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { USER_ELIGIBILITY_READER } from '@lms/shared-kernel';
 import { CryptoModule } from '@lms/infra-crypto';
 import { AUTHENTICATION_IDENTITY_REPOSITORY } from './application/ports/authentication-identity.repository';
 import { PASSWORD_HASHER } from './application/ports/password-hasher';
@@ -16,6 +17,7 @@ import { RegisterUserUseCase } from './application/use-cases/register-user/regis
 import { DrizzleAuthenticationIdentityRepository } from './infrastructure/persistence/drizzle/drizzle-authentication-identity.repository';
 import { DrizzleSessionRepository } from './infrastructure/persistence/drizzle/drizzle-session.repository';
 import { DrizzleUserRepository } from './infrastructure/persistence/drizzle/drizzle-user.repository';
+import { IdentityUserEligibilityReader } from './infrastructure/adapters/identity-user-eligibility.reader';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service';
 import { PasswordHasherAdapter } from './infrastructure/security/password-hasher.adapter';
 import { JwtRefreshGuard } from './presentation/guards/jwt-refresh.guard';
@@ -46,6 +48,7 @@ import { STRATEGY } from './presentation/strategies/strategy-names';
     DrizzleSessionRepository,
     JwtTokenService,
     PasswordHasherAdapter,
+    IdentityUserEligibilityReader,
     RefreshCookieService,
     LocalStrategy,
     LocalAuthGuard,
@@ -72,9 +75,15 @@ import { STRATEGY } from './presentation/strategies/strategy-names';
       provide: PASSWORD_HASHER,
       useExisting: PasswordHasherAdapter,
     },
+    {
+      provide: USER_ELIGIBILITY_READER,
+      useExisting: IdentityUserEligibilityReader,
+    },
   ],
   exports: [
     CryptoModule,
+    USER_ELIGIBILITY_READER,
+    IdentityUserEligibilityReader,
     RegisterUserUseCase,
     LoginUserUseCase,
     LoginSessionUseCase,

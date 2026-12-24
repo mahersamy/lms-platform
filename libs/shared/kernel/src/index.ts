@@ -14,4 +14,9 @@ export { Result } from './lib/types/result';
 
 // Auth contracts
 export type { AuthenticatedPrincipal } from './lib/auth/authenticated-principal';
+export {
+  USER_ELIGIBILITY_READER,
+  type UserEligibility,
+  type UserEligibilityReader,
+} from './lib/auth/user-eligibility.port';
 

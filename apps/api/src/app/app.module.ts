@@ -9,8 +9,10 @@ import { HttpModule } from '@lms/infra-http';
 import { REDIS_CLIENT, RedisModule } from '@lms/infra-redis';
 import { CloudinaryStorageModule } from '@lms/infra-cloudinary-storage';
 import { IdentityModule } from '@lms/identity';
+import { AcademyModule } from '@lms/academy';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { UserEligibilityBridgeModule } from './user-eligibility.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { AppService } from './app.service';
     RedisModule,
     CloudinaryStorageModule,
     IdentityModule,
+    UserEligibilityBridgeModule,
+    AcademyModule,
 
     // ─── Rate Limiting (Tiered) ──────────────────────────────────────────
     // Multi-tiered rate limiting:
