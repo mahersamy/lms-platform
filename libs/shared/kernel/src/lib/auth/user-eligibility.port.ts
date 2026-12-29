@@ -3,6 +3,7 @@ export const USER_ELIGIBILITY_READER = Symbol('USER_ELIGIBILITY_READER');
 export interface UserEligibility {
   readonly id: string;
   readonly canCreateAcademy: boolean;
+  readonly isBlocked: boolean;
 }
 
 /**

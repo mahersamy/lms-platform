@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -9,19 +10,35 @@ import {
 import {
   ApiBearerAuth,
   ApiOperation,
+  ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentUser, JwtAuthGuard } from '@lms/infra-http';
 import type { AuthenticatedPrincipal } from '@lms/shared-kernel';
+import { AcademyPermission } from '../application/authorization/academy-permission.enum';
+import type { AcademyTenantContext } from '../application/tenant/academy-tenant-context';
 import { CreateAcademyUseCase } from '../application/use-cases/create-academy/create-academy.use-case';
-import { CreateAcademyResponseDto } from './dtos/academy.response.dto';
+import { GetAcademyDetailsUseCase } from '../application/use-cases/get-academy-details/get-academy-details.use-case';
+import {
+  CurrentAcademyTenant,
+  RequireAcademyPermission,
+} from './decorators/academy-tenant.decorators';
+import {
+  AcademyDetailsResponseDto,
+  CreateAcademyResponseDto,
+} from './dtos/academy.response.dto';
 import { CreateAcademyRequestDto } from './dtos/create-academy.request.dto';
+import { AcademyPermissionGuard } from './guards/academy-permission.guard';
+import { AcademyTenantGuard } from './guards/academy-tenant.guard';
 
 @ApiTags('Academies')
 @Controller('academies')
 export class AcademyController {
-  constructor(private readonly createAcademyUseCase: CreateAcademyUseCase) {}
+  constructor(
+    private readonly createAcademyUseCase: CreateAcademyUseCase,
+    private readonly getAcademyDetailsUseCase: GetAcademyDetailsUseCase,
+  ) {}
 
   @ApiOperation({ summary: 'Create a self-service academy' })
   @ApiBearerAuth('access-token')
@@ -54,5 +71,36 @@ export class AcademyController {
     });
 
     return CreateAcademyResponseDto.fromOutput(result);
+  }
+
+  @ApiOperation({ summary: 'Get active academy details for current member' })
+  @ApiBearerAuth('access-token')
+  @ApiParam({
+    name: 'academySlug',
+    description: 'Unique normalized academy slug',
+    example: 'learnhub-engineering',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Academy details and validated membership summary',
+    type: AcademyDetailsResponseDto,
+  })
+  @ApiResponse({ status: 401, description: 'Access token is missing or invalid' })
+  @ApiResponse({
+    status: 403,
+    description:
+      'Academy is not active, membership is not active, or permission denied',
+  })
+  @ApiResponse({ status: 404, description: 'Academy or membership not found' })
+  @ApiResponse({ status: 422, description: 'Invalid academy slug format' })
+  @Get(':academySlug')
+  @UseGuards(JwtAuthGuard, AcademyTenantGuard, AcademyPermissionGuard)
+  @RequireAcademyPermission(AcademyPermission.ACADEMY_VIEW)
+  @HttpCode(HttpStatus.OK)
+  async getBySlug(
+    @CurrentAcademyTenant() tenant: AcademyTenantContext,
+  ): Promise<AcademyDetailsResponseDto> {
+    const result = await this.getAcademyDetailsUseCase.execute({ tenant });
+    return AcademyDetailsResponseDto.fromOutput(result);
   }
 }

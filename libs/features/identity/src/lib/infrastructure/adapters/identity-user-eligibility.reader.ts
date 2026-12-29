@@ -22,15 +22,16 @@ export class IdentityUserEligibilityReader implements UserEligibilityReader {
       return null;
     }
 
+    const isBlocked =
+      user.status === UserStatus.SUSPENDED ||
+      user.status === UserStatus.DEACTIVATED;
+
     // Policy note: reject globally disabled users; PENDING_VERIFICATION is
     // permitted until Identity exposes email verification delivery.
-    const canCreateAcademy =
-      user.status !== UserStatus.SUSPENDED &&
-      user.status !== UserStatus.DEACTIVATED;
-
     return {
       id: user.id,
-      canCreateAcademy,
+      canCreateAcademy: !isBlocked,
+      isBlocked,
     };
   }
 }
