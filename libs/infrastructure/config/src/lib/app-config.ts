@@ -44,6 +44,13 @@ export interface AppConfig {
       readonly httpOnly: true;
     };
   };
+  readonly email: {
+    readonly provider: 'resend' | 'gmail';
+    readonly from: string;
+    readonly apiKey?: string;
+    readonly gmailUser?: string;
+    readonly gmailAppPassword?: string;
+  };
 }
 
 export function buildConfig(env: Env): AppConfig {
@@ -102,6 +109,13 @@ export function buildConfig(env: Env): AppConfig {
               : env.NODE_ENV === 'production',
         httpOnly: true,
       },
+    },
+    email: {
+      provider: env.EMAIL_PROVIDER,
+      from: env.EMAIL_FROM.trim(),
+      apiKey: env.EMAIL_PROVIDER_API_KEY?.trim() || undefined,
+      gmailUser: env.GMAIL_USER?.trim() || undefined,
+      gmailAppPassword: env.GMAIL_APP_PASSWORD?.trim() || undefined,
     },
   };
 }

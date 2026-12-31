@@ -5,6 +5,7 @@ const nestConfigStub = path.resolve(__dirname, 'tools/test-stubs/nestjs-config.s
 const nestSwaggerStub = path.resolve(__dirname, 'tools/test-stubs/nestjs-swagger.stub.ts');
 const nestPassportStub = path.resolve(__dirname, 'tools/test-stubs/nestjs-passport.stub.ts');
 const nestJwtStub = path.resolve(__dirname, 'tools/test-stubs/nestjs-jwt.stub.ts');
+const nestHttpClientStub = path.resolve(__dirname, 'tools/test-stubs/nestjs-http-client.stub.ts');
 
 module.exports = {
   ...nxPreset,
@@ -14,5 +15,6 @@ module.exports = {
     '^@nestjs/swagger$': nestSwaggerStub,
     '^@nestjs/passport$': nestPassportStub,
     '^@nestjs/jwt$': nestJwtStub,
+    '^@nestjs/http-client$': nestHttpClientStub,
   },
 };

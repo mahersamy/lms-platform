@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { USER_ELIGIBILITY_READER } from '@lms/shared-kernel';
 import { CryptoModule } from '@lms/infra-crypto';
+import { EmailInfraModule } from '@lms/infra-email';
 import { AUTHENTICATION_IDENTITY_REPOSITORY } from './application/ports/authentication-identity.repository';
 import { PASSWORD_HASHER } from './application/ports/password-hasher';
 import { SESSION_REPOSITORY } from './application/ports/session.repository';
@@ -32,6 +33,7 @@ import { STRATEGY } from './presentation/strategies/strategy-names';
 @Module({
   imports: [
     CryptoModule,
+    EmailInfraModule,
     PassportModule.register({ defaultStrategy: STRATEGY.JWT }),
     JwtModule.register({}),
   ],

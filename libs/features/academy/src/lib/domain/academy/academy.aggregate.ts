@@ -84,7 +84,7 @@ export class Academy extends AggregateRoot<string | null> {
       props.slug,
       description,
       logo,
-      AcademyStatus.PENDING,
+      AcademyStatus.ACTIVE,
       null,
       null,
     );

@@ -38,6 +38,9 @@
       "@lms/shared-transaction": [
         "./libs/shared/transaction/src/index.ts"
       ],
+      "@lms/shared-email": [
+        "./libs/shared/email/src/index.ts"
+      ],
       "@lms/infra-http": [
         "./libs/infrastructure/http/src/index.ts"
       ],
@@ -70,6 +73,9 @@
       ],
       "@lms/infra-storage": [
         "./libs/infrastructure/cloudinary-storage/src/index.ts"
+      ],
+      "@lms/infra-email": [
+        "./libs/infrastructure/email/src/index.ts"
       ]
     }
   },

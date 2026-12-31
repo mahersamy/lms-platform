@@ -24,6 +24,11 @@ export enum NodeEnv {
   Production = 'production',
 }
 
+export enum EmailProvider {
+  Resend = 'resend',
+  Gmail = 'gmail',
+}
+
 export class EnvironmentVariables {
   @IsEnum(NodeEnv)
   NODE_ENV: NodeEnv = NodeEnv.Development;
@@ -160,6 +165,30 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   AUTH_COOKIE_SECURE?: string;
+
+  // ---------------------------------------------------------------------------
+  // Email Delivery (Resend / Gmail)
+  // ---------------------------------------------------------------------------
+
+  @IsEnum(EmailProvider)
+  EMAIL_PROVIDER: EmailProvider = EmailProvider.Resend;
+
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/\S/)
+  EMAIL_FROM = 'LearnHub <no-reply@learnhub.local>';
+
+  @IsOptional()
+  @IsString()
+  EMAIL_PROVIDER_API_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  GMAIL_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  GMAIL_APP_PASSWORD?: string;
 }
 
 export type Env = EnvironmentVariables;
@@ -169,6 +198,7 @@ const PLACEHOLDER_SECRETS = new Set([
   'change_me_cloudinary_api_secret',
   'change_me_locally_jwt_access_secret',
   'change_me_locally_jwt_refresh_secret',
+  'change_me_email_provider_api_key',
 ]);
 
 function validateCryptoSecrets(env: EnvironmentVariables): void {
@@ -179,6 +209,23 @@ function validateCryptoSecrets(env: EnvironmentVariables): void {
     errors.push(
       '  - CRYPTO_ENCRYPTION_KEY: must be a valid base64-encoded 32-byte key for AES-256',
     );
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Invalid environment variables:\n${errors.join('\n')}`);
+  }
+}
+
+function validateEmailConfig(env: EnvironmentVariables): void {
+  const errors: string[] = [];
+
+  if (env.EMAIL_PROVIDER === EmailProvider.Gmail) {
+    if (!env.GMAIL_USER?.trim()) {
+      errors.push('  - GMAIL_USER: required when EMAIL_PROVIDER is gmail');
+    }
+    if (!env.GMAIL_APP_PASSWORD?.trim()) {
+      errors.push('  - GMAIL_APP_PASSWORD: required when EMAIL_PROVIDER is gmail');
+    }
   }
 
   if (errors.length > 0) {
@@ -221,6 +268,26 @@ function validateProductionSecrets(env: EnvironmentVariables): void {
     errors.push('  - JWT_REFRESH_SECRET: must not use a placeholder secret in production');
   }
 
+  if (
+    env.EMAIL_PROVIDER === EmailProvider.Resend &&
+    (!env.EMAIL_PROVIDER_API_KEY?.trim() ||
+      PLACEHOLDER_SECRETS.has(env.EMAIL_PROVIDER_API_KEY.trim().toLowerCase()))
+  ) {
+    errors.push(
+      '  - EMAIL_PROVIDER_API_KEY: must be configured and not use a placeholder secret in production',
+    );
+  }
+
+  if (
+    env.EMAIL_PROVIDER === EmailProvider.Gmail &&
+    (!env.GMAIL_APP_PASSWORD?.trim() ||
+      PLACEHOLDER_SECRETS.has(env.GMAIL_APP_PASSWORD.trim().toLowerCase()))
+  ) {
+    errors.push(
+      '  - GMAIL_APP_PASSWORD: must be configured and not use a placeholder secret in production',
+    );
+  }
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment variables:\n${errors.join('\n')}`);
   }
@@ -237,6 +304,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   }
 
   validateCryptoSecrets(env);
+  validateEmailConfig(env);
   validateProductionSecrets(env);
 
   return env;

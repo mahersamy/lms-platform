@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { HttpClientModule } from '@nestjs/http-client';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import Redis from 'ioredis';
@@ -16,6 +17,7 @@ import { UserEligibilityBridgeModule } from './user-eligibility.module';
 
 @Module({
   imports: [
+    HttpClientModule.forRoot({ timeout: '10s' }),
     ConfigModule,
     DatabaseModule,
     HttpModule,
